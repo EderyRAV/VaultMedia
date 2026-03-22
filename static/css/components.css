@@ -1,0 +1,93 @@
+/* Pantalla de carga global */
+.loader-overlay {
+  position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.4s;
+}
+.spinner-gold {
+  width: 50px; height: 50px; border: 4px solid var(--s2); border-top-color: var(--acc);
+  border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { font-family: var(--font-head); font-size: 18px; color: var(--acc); letter-spacing: 1px; }
+
+/* Inputs y Botones Globales */
+input[type=password], input[type=text], .search, select {
+  width: 100%; padding: 12px 16px; background: #fff; border: 1px solid var(--bdr-light);
+  border-radius: var(--r); color: var(--txt); font-family: var(--font-body); font-size: 14px;
+  outline: none; transition: all 0.2s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+input:focus, select:focus { border-color: var(--acc); box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1); }
+.search { width: 250px; border-radius: 99px; padding: 10px 20px; }
+
+.btn {
+  width: 100%; padding: 14px; background: linear-gradient(135deg, var(--acc), var(--acc2));
+  border: none; border-radius: var(--r); color: #fff; font-family: var(--font-body); font-weight: 600;
+  font-size: 15px; letter-spacing: 1px; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4); }
+
+.btn-tags {
+  padding: 8px 16px; background: #fff; border: 1px solid var(--bdr-light); border-radius: 99px;
+  color: var(--txt); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-tags:hover { border-color: var(--acc); color: var(--acc); box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15); }
+
+/* Cards (Grid) */
+.card {
+  position: relative; border-radius: 16px; overflow: hidden; background: #fff;
+  border: 1px solid var(--bdr-light); cursor: pointer; aspect-ratio: 16/10;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+}
+.card:hover { transform: scale(1.04) translateY(-5px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.25); z-index: 5; border-color: var(--acc); }
+.card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
+.card-img.loaded { opacity: 1; }
+.card-ov {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 35px 16px 16px;
+  background: linear-gradient(0deg, rgba(253, 251, 247, 0.98), rgba(253, 251, 247, 0.7) 50%, transparent);
+  opacity: 0; transition: opacity 0.2s; transform: translateY(10px);
+}
+.card:hover .card-ov { opacity: 1; transform: translateY(0); }
+.ov-name { font-size: 13px; font-weight: 600; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Cards (List) */
+.list-card {
+  display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #fff;
+  border: 1px solid var(--bdr-light); border-radius: 16px; cursor: pointer; transition: all 0.2s;
+}
+.list-card:hover { border-color: var(--acc); transform: translateX(6px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.15); }
+
+/* Modales Compartidos */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 800; display: none; align-items: center; justify-content: center;
+  background: rgba(26, 24, 22, 0.85); backdrop-filter: blur(8px); animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.sett-box, .cat-container, .tp-box {
+  background: var(--bg); border: 1px solid var(--bdr); border-radius: 24px; padding: 32px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.3); position: relative;
+}
+.sett-box { width: min(800px, 95vw); max-height: 90vh; overflow-y: auto; }
+.sett-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 20px; }
+@media (max-width: 768px) { .sett-grid { grid-template-columns: 1fr; } }
+
+.sett-title, .cat-hdr-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--acc); border-bottom: 2px solid var(--bdr-light); padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+
+.btn-close { background: var(--s2); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--txt); font-size: 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+.btn-close:hover { background: #e63946; color: #fff; transform: rotate(90deg); }
+
+/* Catálogo Reconstruido */
+.cat-container { width: min(1200px, 98vw); height: 90vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.cat-hdr { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; background: #fff; border-bottom: 1px solid var(--bdr-light); }
+.cat-body { display: flex; flex: 1; overflow: hidden; background: var(--bg); }
+.cat-sidebar { width: 350px; border-right: 1px solid var(--bdr-light); display: flex; flex-direction: column; background: #fff; }
+.cat-filters { padding: 16px; border-bottom: 1px solid var(--bdr-light); display: flex; flex-direction: column; gap: 10px; }
+.cat-files { flex: 1; overflow-y: auto; padding: 12px; }
+.cat-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; transition: all 0.1s; }
+.cat-item:hover { background: var(--s1); }
+.cat-item.active { background: var(--s1); border-color: var(--acc); }
+.cat-item.selected { background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.5); }
+.cat-ws { flex: 1; padding: 40px; overflow-y: auto; }
+.ws-empty { display: flex; height: 100%; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; text-align: center; }

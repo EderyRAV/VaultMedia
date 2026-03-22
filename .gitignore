@@ -1,0 +1,19 @@
+# === VaultMedia: Datos Sensibles ===
+# Ignorar la carpeta de datos del cofre (Mapa de bytes, miniaturas y caché)
+.vaultdata/
+.vaultdata/thumbs
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# === Sistema / Editores ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# === Logs ===
+*.log

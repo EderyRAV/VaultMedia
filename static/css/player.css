@@ -1,0 +1,57 @@
+#modal {
+  position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
+  background: rgba(8, 8, 8, 0.98); backdrop-filter: blur(15px);
+}
+#modal.show { display: flex; animation: fi 0.3s ease; }
+@keyframes fi { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+
+.modal-wrap { width: 100vw; height: 100vh; background: transparent; display: flex; flex-direction: column; }
+.modal-vid-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+/* Pinch to zoom target */
+.media-target { max-width: 100%; max-height: 100%; object-fit: contain; display: block; cursor: grab; transition: transform 0.1s ease-out; transform-origin: center center; }
+
+/* Reproductor de Audio Elegante */
+.audio-player-ui {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--s2), #fff); padding: 50px; border-radius: 30px;
+  box-shadow: 0 20px 60px rgba(212, 175, 55, 0.2); width: min(400px, 90vw);
+}
+.audio-icon { font-size: 80px; margin-bottom: 20px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); }
+.audio-title { font-family: var(--font-head); font-size: 24px; color: var(--txt); text-align: center; margin-bottom: 10px; font-weight: 700; }
+
+.modal-titlebar {
+  display: flex; align-items: center; padding: 20px 30px; gap: 15px; position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  background: linear-gradient(180deg, rgba(0,0,0,0.9), transparent); opacity: 0; transition: opacity 0.4s; pointer-events: none;
+}
+.modal-vid-wrap.ctrl-visible .modal-titlebar { opacity: 1; pointer-events: all; }
+.modal-title { font-family: var(--font-head); font-size: 20px; font-weight: 600; flex: 1; color: var(--acc2); letter-spacing: 1px; }
+.modal-x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; cursor: pointer; transition: all 0.2s; font-size: 20px; }
+.modal-x:hover { background: var(--acc); border-color: var(--acc); transform: rotate(90deg); }
+
+.vid-ind { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 80px; height: 80px; border-radius: 50%; background: rgba(212, 175, 55, 0.8); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; pointer-events: none; opacity: 0; box-shadow: 0 0 40px rgba(212, 175, 55, 0.4); }
+.vid-ind.flash { transform: translate(-50%, -50%) scale(1); opacity: 1; transition: transform 0.1s, opacity 0.4s; }
+
+.ctrl-bar { padding: 30px 30px 20px; position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; background: linear-gradient(0deg, rgba(0,0,0,0.95), rgba(0,0,0,0.5) 70%, transparent); opacity: 0; transition: opacity 0.4s; }
+.modal-vid-wrap.ctrl-visible .ctrl-bar { opacity: 1; }
+
+.prog-track { width: 100%; height: 8px; background: rgba(255,255,255,0.15); border-radius: 99px; cursor: pointer; margin-bottom: 20px; position: relative; transition: height 0.2s; }
+.prog-track:hover { height: 12px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--acc), var(--acc2)); border-radius: 99px; pointer-events: none; position: relative; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+.prog-fill::after { content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px rgba(0,0,0,0.5); }
+
+.ctrl-row { display: flex; align-items: center; gap: 12px; }
+.cb { width: 44px; height: 44px; border-radius: 12px; border: none; background: transparent; color: rgba(255,255,255,0.8); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.cb:hover { background: rgba(255,255,255,0.15); color: var(--acc2); }
+.cb svg { width: 24px; height: 24px; fill: currentColor; }
+.cb.on { color: var(--acc2); }
+
+.vol-wrap { display: flex; align-items: center; gap: 10px; margin-left: 10px; }
+.vol-track { width: 100px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 99px; cursor: pointer; }
+@media (max-width: 600px) { .vol-track { width: 60px; } }
+.vol-fill { height: 100%; background: #fff; border-radius: 99px; pointer-events: none; }
+
+.time-disp { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.9); margin: 0 15px; font-variant-numeric: tabular-nums; }
+
+.modal-footer { background: #080808; border-top: 1px solid #222; padding: 20px 30px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.modal-meta-row { font-size: 13px; color: #aaa; display: flex; gap: 20px; font-weight: 500; }
+.modal-tags-row { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

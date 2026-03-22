@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>VaultMedia Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/player.css">
+</head>
+<body>
+
+<!-- Textura de Mármol de fondo -->
+<div class="marble-bg"></div>
+
+<!-- Pantalla de Carga Global -->
+<div id="loader-overlay" class="loader-overlay">
+  <div class="spinner-gold"></div>
+  <div class="loader-text">Cargando colección...</div>
+</div>
+
+<div id="lock" style="display:none;">
+  <div class="lock-box">
+    <div class="logo-lock">&#x2728; VAULTMEDIA</div>
+    <div class="logo-sub">Colecci&#xF3;n Privada</div>
+    <div class="stat-row" id="stat-row" style="display:none">
+      <div class="stat-chip">&#x1F512; <b id="st-h">0</b> ocultos</div>
+      <div class="stat-chip">&#x1F4C1; <b id="st-d">&#x2014;</b></div>
+    </div>
+    <div class="lbl">Contrase&#xF1;a de Acceso</div>
+    <div class="mb"><input type="password" id="pwd" placeholder="Ingresa tu clave..."></div>
+    <button class="btn" id="unlock-btn" onclick="window.doUnlock()">DESBLOQUEAR</button>
+    <button class="btn btn-ghost" id="setup-btn" style="display:none" onclick="window.doSetup()">Configurar nueva b&#xF3;veda</button>
+    <div class="prog-wrap" id="prog-wrap"><div class="prog-lbl" id="prog-lbl">...</div><div class="prog-bg"><div class="prog-bar" id="prog-bar"></div></div></div>
+    <div class="lock-msg" id="lock-msg"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="topbar">
+    <div class="logo">&#x2728; VAULT</div>
+    <nav class="top-nav">
+      <button class="tnb active" onclick="window.setView('all',this)">Todo</button>
+      <button class="tnb" onclick="window.setView('video',this)">&#x1F3AC; Videos</button>
+      <button class="tnb" onclick="window.setView('image',this)">&#x1F5BC; Im&#xE1;genes</button>
+      <button class="tnb" onclick="window.setView('audio',this)">&#x1F3B5; Audio</button>
+      <button class="tnb" onclick="window.setView('top',this)">&#x2B50; Favoritos</button>
+    </nav>
+    <div class="top-right">
+      <div class="search-wrap">
+        <input class="search" id="search" placeholder="Buscar... (Ej: tag:Favorito)" oninput="window.resetRender()" autocomplete="off">
+      </div>
+      <div class="view-sw">
+        <button class="vsw active" id="vsw-grid" onclick="window.setLayout('grid',this)" title="Vista Cuadrícula">
+          <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+        </button>
+        <button class="vsw" id="vsw-list" onclick="window.setLayout('list',this)" title="Vista Lista">
+          <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+        </button>
+        <button class="vsw vsw-action" onclick="window.openCatalog()" title="Modo Catalogar">&#x1F3F7; Catálogo</button>
+        <button class="vsw vsw-action" onclick="window.openSettings()" title="Configuraci&#xF3;n">&#x2699; Ajustes</button>
+        <button class="vsw vsw-danger" id="lock-btn" onclick="window.doLock()">&#x1F512; Bloquear</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs-bar" id="tabs-bar"></div>
+  <div class="sortbar">
+    <span class="sort-lbl">Filtrar y Ordenar:</span>
+    <select id="sort" onchange="window.resetRender()">
+      <option value="name">Nombre A&#x2192;Z</option>
+      <option value="name_d">Nombre Z&#x2192;A</option>
+      <option value="size_d">Tama&#xF1;o &#x2193;</option>
+      <option value="size_a">Tama&#xF1;o &#x2191;</option>
+      <option value="date_d">M&#xE1;s reciente</option>
+      <option value="date_a">M&#xE1;s antiguo</option>
+      <option value="plays_d">M&#xE1;s reproducidos</option>
+    </select>
+    <span class="cnt-lbl" id="cnt-lbl"></span>
+    <button onclick="window.openTagManager()" class="btn-tags">&#x1F3F7; Crear Etiquetas</button>
+  </div>
+
+  <div id="content"></div>
+  <!-- Scroll Sentinel para Scroll Infinito -->
+  <div id="scroll-sentinel" style="height:40px; width:100%;"></div>
+</div>
+
+<!-- CATÁLOGO -->
+<div id="catalog-view" class="modal-bg">
+  <div class="cat-container">
+    <div class="cat-hdr">
+      <span class="cat-hdr-title">&#x1F3F7; MODO CATÁLOGO</span>
+      <div class="cat-hdr-right">
+        <span class="cat-prog" id="cat-prog"></span>
+        <button class="btn-close" onclick="window.closeCatalog()">&#x2715;</button>
+      </div>
+    </div>
+    <div class="cat-body">
+      <!-- Panel Izquierdo: Lista -->
+      <div class="cat-sidebar">
+        <div class="cat-filters">
+          <input class="search" id="cat-search" placeholder="Filtrar archivos..." oninput="window.renderCatList()">
+          <!-- SOLUCIÓN: Select añadido para filtrar correctamente en el catálogo -->
+          <select class="cat-fsel" id="cat-type-f" onchange="window.renderCatList()" style="margin-top:5px;">
+            <option value="">Todos los tipos</option>
+            <option value="video">&#x1F3AC; Video</option>
+            <option value="image">&#x1F5BC; Imagen</option>
+            <option value="audio">&#x1F3B5; Audio</option>
+          </select>
+          <label style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;margin-top:5px;">
+             <input type="checkbox" id="cat-sel-all" onchange="window.toggleCatSelAll(this)"> Selec. Todos
+          </label>
+        </div>
+        <div class="cat-files" id="cat-files"></div>
+      </div>
+      <!-- Panel Derecho: Acciones -->
+      <div class="cat-ws" id="cat-ws">
+        <div id="cat-ws-empty" class="ws-empty">Selecciona un archivo de la lista para editar o usa selección múltiple.</div>
+        <div id="cat-ws-content" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN -->
+<div id="settings-panel" class="modal-bg">
+  <div class="sett-box">
+    <div class="sett-title">
+      &#x2699; CONFIGURACIÓN DE LA BÓVEDA
+      <button class="btn-close" onclick="window.closeSettings()">&#x2715;</button>
+    </div>
+    <div class="sett-grid">
+      <div class="sett-section">
+        <h3>&#x1F3AC; Preferencias de Reproductor</h3>
+        <div class="sett-row">
+          <label>Ocultar controles automáticamente</label>
+          <select id="sett-hide-delay" onchange="window.saveSettings()">
+            <option value="1000">Rápido (1 seg)</option>
+            <option value="3000" selected>Normal (3 seg)</option>
+            <option value="5000">Lento (5 seg)</option>
+          </select>
+        </div>
+      </div>
+      <div class="sett-section">
+        <h3>&#x2B50; Modo Favoritos Automático</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Define qué etiquetas excluir o incluir siempre.</p>
+        <div class="sett-tag-list" id="sett-lucky-tags" style="gap:7px"></div>
+      </div>
+    </div>
+    <div style="text-align:right; margin-top:20px;">
+      <button class="btn" style="width:auto; padding:10px 30px;" onclick="window.closeSettings()">Guardar y Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPRODUCTOR MODAL -->
+<div id="modal">
+  <div class="modal-wrap" id="modal-wrap">
+    <div class="modal-vid-wrap ctrl-visible" id="modal-vid-wrap">
+      <div class="modal-titlebar">
+        <span class="modal-title" id="modal-title"></span>
+        <button class="modal-x" onclick="window.closeModal()">&#x2715;</button>
+      </div>
+      <div class="vid-ind" id="vid-ind">&#x25B6;</div>
+      <div class="skip-ind skip-L" id="skip-L"></div>
+      <div class="skip-ind skip-R" id="skip-R"></div>
+      <div class="next-up-toast" id="next-up-toast">Reproduciendo a continuación:<br><span id="next-up-title">...</span></div>
+
+      <!-- Controles del reproductor -->
+      <div class="ctrl-bar" id="ctrl-bar">
+        <div class="prog-track" id="prog-track" onmousedown="window.seekStart(event)" onmousemove="window.seekHover(event)" onmouseleave="window.hideTooltip()">
+          <div class="prog-buf" id="prog-buf"></div>
+          <div class="prog-fill" id="prog-fill"></div>
+          <div class="time-tip" id="time-tip"></div>
+        </div>
+        <div class="ctrl-row">
+          <button class="cb" onclick="window.togglePlay()"><svg id="ico-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="cb" onclick="window.skipTime(-10)"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></button>
+          <button class="cb" onclick="window.skipTime(10)"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg></button>
+          <div class="vol-wrap">
+            <button class="cb" onclick="window.toggleMute()"><svg id="ico-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button>
+            <div class="vol-track" id="vol-track" onmousedown="window.volSeek(event)"><div class="vol-fill" id="vol-fill" style="width:100%"></div></div>
+          </div>
+          <span class="time-disp" id="time-disp">0:00 / 0:00</span>
+          <div style="flex:1"></div>
+          <button class="cb" id="btn-repeat" onclick="window.toggleRepeat()" title="Repetir">
+            <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+          </button>
+          <button class="cb" onclick="window.playNext()" title="Siguiente similar">
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button class="cb" onclick="window.toggleFS()" title="Pantalla Completa"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-meta-row" id="modal-meta"></div>
+      <div class="modal-tags-row" id="modal-tags"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GESTOR DE ETIQUETAS -->
+<div id="tag-panel" class="modal-bg">
+  <div class="tp-box" style="width: min(400px, 90vw);">
+    <div class="sett-title">&#x1F3F7; GESTIONAR ETIQUETAS <button class="btn-close" onclick="window.closeTagManager()">&#x2715;</button></div>
+    <div class="tag-list" id="tag-list"></div>
+    <div class="tp-new">
+      <input type="text" id="new-tag-name" placeholder="Ej: Favoritos" maxlength="40" onkeydown="if(event.key==='Enter')window.createTag()">
+      <button class="btn" style="width:auto; padding:10px 20px;" onclick="window.createTag()">Añadir</button>
+    </div>
+  </div>
+</div>
+
+<div id="lock-ov" class="modal-bg">
+  <div class="lov-ttl">&#x1F512; PROCESANDO ARCHIVOS</div>
+  <div class="lov-bg"><div class="lov-bar" id="lov-bar"></div></div>
+  <div class="lov-msg" id="lov-msg">Por favor espera...</div>
+</div>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
